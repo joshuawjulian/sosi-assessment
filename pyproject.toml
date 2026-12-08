@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pair-correlation"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.9,<3",
+]
+
+[project.optional-dependencies]
+# Track A (data engineering). Trim whichever track you aren't assigned before submitting.
+etl = ["polars>=1.20,<2"]
+# Track B (API and analyst interface).
+api = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1", "httpx>=0.27,<1"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<9", "mypy>=1.13,<2", "ruff>=0.17,<0.18", "sqlfluff>=3.2,<4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+fix = true
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
+extend-safe-fixes = ["RUF036"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.sqlfluff.core]
+# Lints .sql files only (keep queries in src/**/sql/*.sql if you use SQLite); SQL inside Python strings isn't checked.
+dialect = "sqlite"
+max_line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
