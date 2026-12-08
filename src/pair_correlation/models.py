@@ -15,7 +15,8 @@ class Entity:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Observation:
-    """Required fields: observation_id, batch_id, entity_id, event_time, site,
+    """
+    Required fields: observation_id, batch_id, entity_id, event_time, site,
     signal_type, source_system, confidence.
     """
 
@@ -31,8 +32,10 @@ class Observation:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Pair:
-    """Required fields: pair_id, entity identifiers/names, evidence_count, first_seen, last_seen,
-    correlation_score, strength"""
+    """
+    Required fields: pair_id, entity identifiers/names, evidence_count, first_seen, last_seen,
+    correlation_score, strength
+    """
 
     pair_id: int
     entity_1_id: int
@@ -48,8 +51,10 @@ class Pair:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Evidence:
-    """Required fields: batch_id, observation IDs, timestamps, site, time difference, scoring
-    reasons, evidence_score"""
+    """
+    Required fields: batch_id, observation IDs, timestamps, site, time difference, scoring
+    reasons, evidence_score
+    """
 
     batch_id: int
     observation_ids: list[int]
