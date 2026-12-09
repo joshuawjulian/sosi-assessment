@@ -5,14 +5,16 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, FilePath, ValidationError
 
+from pair_correlation.pipeline import run_pipeline
+
 log = logging.getLogger(__name__)
 
 
 class RunConfig(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    entities: FilePath
-    observations: FilePath
+    entities_file: FilePath
+    observation_file: FilePath
     output_dir: Path
 
 
@@ -37,17 +39,24 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         config = RunConfig(
-            entities=args.entities, observations=args.observations, output_dir=args.output_dir
+            entities_file=args.entities,
+            observation_file=args.observations,
+            output_dir=args.output_dir,
         )
-        summary = run(config)
+
+        run_pipeline(
+            entities_file=config.entities_file,
+            observation_file=config.observation_file,
+            output_dir=config.output_dir,
+        )
     except ValidationError as exc:
         log.error("invalid configuration: %s", exc)
         return 2
-    except InputError as exc:
+    except Exception as exc:
         log.error("run failed: %s", exc)
         return 1
 
-    log.info("run complete pairs=%d rejected=%d", summary.pair_count, summary.rejected_rows)
+    # log.info("run complete pairs=%d rejected=%d", summary.pair_count, summary.rejected_rows)
     return 0
 
 

@@ -1,0 +1,5 @@
+index,observation_id,category,reason
+7,O007,unknown_entity,Entity ID E999 is unknown
+6,O006,misformed_event_time,Event time column is misformed
+8,O008,confidence_out_of_range,Confidence is out of range
+9,O009,no_batch_id,Batch ID is missing
