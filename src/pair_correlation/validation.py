@@ -1,17 +1,8 @@
-from pathlib import Path
-
 import polars as pl
 
 
-def process_entity_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFrame]:
-    all_cols: list[str] = [
-        "entity_id",
-        "display_name",
-        "entity_type",
-        "active",
-    ]
-    df = pl.scan_csv(path, infer_schema=False).select(pl.all().name.suffix("_raw")).with_row_index()
-    df = df.with_columns(
+def normalize_entity(entity_df: pl.LazyFrame) -> pl.LazyFrame:
+    df = entity_df.with_columns(
         [
             pl.col("entity_id_raw")
             .str.strip_chars()
@@ -32,8 +23,11 @@ def process_entity_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFrame]:
             pl.col("display_name_raw").str.strip_chars().replace("", None).alias("display_name"),
         ]
     )
+    return df
 
-    df = df.with_columns(
+
+def process_entity(entity_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
+    df = entity_df.with_columns(
         category=pl.when(pl.col("active").is_null())
         .then(pl.lit("misformed_active"))
         .when(pl.col("entity_id").is_null())
@@ -44,6 +38,13 @@ def process_entity_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFrame]:
         .then(pl.lit("no_entity_type"))
         .otherwise(None)
     )
+
+    all_cols: list[str] = [
+        "entity_id",
+        "display_name",
+        "entity_type",
+        "active",
+    ]
 
     accept = df.filter(pl.col("category").is_null()).select(pl.col("index", *all_cols))
 
@@ -69,19 +70,8 @@ def process_entity_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFrame]:
     return accept, reject
 
 
-def process_observation_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFrame]:
-    all_cols: list[str] = [
-        "observation_id",
-        "batch_id",
-        "entity_id",
-        "site",
-        "signal_type",
-        "source_system",
-        "event_time",
-        "confidence",
-    ]
-    df = pl.scan_csv(path, infer_schema=False).select(pl.all().name.suffix("_raw")).with_row_index()
-    df = df.with_columns(
+def normalize_observation(observation_df: pl.LazyFrame) -> pl.LazyFrame:
+    df = observation_df.with_columns(
         [
             pl.col(
                 [
@@ -108,7 +98,22 @@ def process_observation_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFra
         ]
     )
 
-    df = df.with_columns(
+    return df
+
+
+def process_observation(observation_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
+    all_cols: list[str] = [
+        "observation_id",
+        "batch_id",
+        "entity_id",
+        "site",
+        "signal_type",
+        "source_system",
+        "event_time",
+        "confidence",
+    ]
+
+    observation_df = observation_df.with_columns(
         category=pl.when(pl.col("event_time").is_null())
         .then(pl.lit("misformed_event_time"))
         .when(pl.col("observation_id").is_null())
@@ -130,7 +135,7 @@ def process_observation_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFra
         .otherwise(None)
     )
 
-    accept = df.filter(pl.col("category").is_null()).select(pl.col("index", *all_cols))
+    accept = observation_df.filter(pl.col("category").is_null()).select(pl.col("index", *all_cols))
 
     reasons = {
         "misformed_event_time": "Event time column is misformed",
@@ -145,7 +150,7 @@ def process_observation_file(path: str | Path) -> tuple[pl.LazyFrame, pl.LazyFra
     }
 
     reject = (
-        df.filter(pl.col("category").is_not_null())
+        observation_df.filter(pl.col("category").is_not_null())
         .select(
             pl.col("index"),
             pl.col("observation_id_raw").alias("observation_id"),

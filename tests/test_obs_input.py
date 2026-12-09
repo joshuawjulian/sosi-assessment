@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pair_correlation.inputs import process_observation_file
+from pair_correlation.loaders import load_observation_file
 
 OBSERVATION_HEADER = (
     "observation_id,batch_id,entity_id,event_time,site,signal_type,source_system,confidence"
@@ -21,8 +21,9 @@ def test_normalize_observation(tmp_path: Path) -> None:
     csv_path = tmp_path / "input.csv"
     csv_path.write_text(normalized_observation_csv)
 
-    accept, reject = process_observation_file(csv_path)
+    accept, reject, total_rows = load_observation_file(csv_path)
     print(reject.collect())
+    print(total_rows)
     row = accept.collect().row(0, named=True)
     assert row["observation_id"] == "O1"
     assert row["batch_id"] == "B1"

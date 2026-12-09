@@ -19,3 +19,32 @@ Analysts see the strongest entity pairs, understand why each pair was produced, 
 **Running Assumptions**
 
 6.1.6 - Duplicates are identified by observation_id alone. I am not checking the rest of the row to compare. The first valid one in file order is kept. Later are counted then dropped.
+
+
+### Required automated tests
+- Canonical unordered pair creation. 
+  - `test_pipeline.py::test_make_pairs`
+- Exactly 10-minute and exactly 30-minute boundaries. 
+  - `test_pipeline.py::test_pair_scores_time_boundary_10_minutes`
+  - `test_pipeline.py::test_pair_scores_time_boundary_30_minutes`
+  - `test_pipeline.py::test_make_pairs_time`
+  - `test_pipeline.py::test_pair_10_min_boundary`
+- No pair when the time difference exceeds 30 minutes. 
+  - `test_pipeline.py::test_make_pairs_time`
+  - `test_pipeline.py::test_pair_scores_time_boundary_30_minutes`
+- Inactive entity exclusion. 
+  - `test_pipeline.py::test_remove_inactive_entities`
+  - `test_pipeline.py::test_remove_unknown_inactive_entities`
+- Duplicate observation handling. 
+  - `test_pipeline.py::test_deduplicate_observations`
+- At least one invalid-record rejection. 
+  - `test_entity_input.py::test_entity_reject`
+  - `test_entity_input.py::test_entity_reject_active`
+  - `test_pipeline.py::test_remove_unknown_entities`
+- One known evidence-score calculation. 
+  - `test_pipeline.py::test_pair_scores`
+- Pair aggregation across two batches. 
+  - `test_pipeline.py::test_evidence_count`
+  - `test_pipeline.py::test_first_last_evidence_time`
+- Deterministic tie-breaking for equal-scoring evidence. 
+  - `test_pipeline.py::test_tie_breaking`
