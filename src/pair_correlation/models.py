@@ -1,74 +1,80 @@
-from dataclasses import dataclass
-from datetime import datetime
-from typing import Literal
+from datetime import UTC, datetime
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, StringConstraints
+
+type TrimmedStr = Annotated[str, StringConstraints(strip_whitespace=True)]
+type TrimmedUpperStr = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Entity:
+def to_utc(value: datetime) -> datetime:
+    return value.astimezone(UTC)
+
+
+type UtcDatetime = Annotated[AwareDatetime, AfterValidator(to_utc)]
+
+
+class Entity(BaseModel):
     """Required fields entity_id, display_name, entity_type, active"""
 
-    entity_id: int
-    display_name: str
-    entity_type: Literal["user", "group", "device"] | None
+    entity_id: TrimmedUpperStr
+    display_name: TrimmedStr
+    entity_type: Literal["OBJECT", "SENSOR"]
     active: bool
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Observation:
+class Observation(BaseModel):
     """
     Required fields: observation_id, batch_id, entity_id, event_time, site,
     signal_type, source_system, confidence.
     """
 
-    observation_id: int
-    batch_id: int
-    entity_id: int
-    event_time: datetime
-    site: str
-    signal_type: str
-    source_system: str
-    confidence: str
+    observation_id: TrimmedUpperStr
+    batch_id: TrimmedUpperStr
+    entity_id: TrimmedUpperStr
+    event_time: UtcDatetime
+    site: TrimmedStr
+    signal_type: TrimmedStr
+    source_system: TrimmedStr
+    confidence: float
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Pair:
+class Pair(BaseModel):
     """
     Required fields: pair_id, entity identifiers/names, evidence_count, first_seen, last_seen,
     correlation_score, strength
     """
 
-    pair_id: int
-    entity_1_id: int
-    entity_1_name: str
-    entity_2_id: int
-    entity_2_name: str
+    pair_id: TrimmedUpperStr
+    entity_1_id: TrimmedUpperStr
+    entity_1_name: TrimmedStr
+    entity_2_id: TrimmedUpperStr
+    entity_2_name: TrimmedStr
     evidence_count: int
-    first_seen: datetime
-    last_seen: datetime
+    first_seen: UtcDatetime
+    last_seen: UtcDatetime
     correlation_score: float
     strength: str
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Evidence:
+class Evidence(BaseModel):
     """
     Required fields: batch_id, observation IDs, timestamps, site, time difference, scoring
     reasons, evidence_score
     """
 
-    batch_id: int
-    observation_ids: list[int]
-    timestamps: list[datetime]
-    site: str
+    batch_id: TrimmedUpperStr
+    observation_ids: list[str]
+    timestamps: list[UtcDatetime]
+    site: TrimmedStr
     time_difference: float
-    scoring_reasons: list[str]
+    scoring_reasons: list[TrimmedStr]
     evidence_score: float
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Review:
+class Review(BaseModel):
     """Required fields: review_status, review_note, updated_at"""
 
     review_status: Literal["approved", "rejected", "pending"]
-    review_note: str
-    updated_at: datetime
+    review_note: TrimmedStr
+    updated_at: UtcDatetime

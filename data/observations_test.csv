@@ -1,0 +1,5 @@
+observation_id,batch_id,entity_id,event_time,site,signal_type,source_system,confidence
+O008,B001,E105,2026-01-01T12:15:00Z,SITE_A,RF,SENSOR_C,1.20
+O009,,E105,2026-01-01T12:16:00Z,SITE_A,RF,SENSOR_C,0.80
+O010,B001,E106,2026-01-01T07:50:00-05:00,SITE_A,ACOUSTIC,SENSOR_D,0.65
+O006,B001,E105,not-a-timestamp,SITE_A,RF,SENSOR_C,0.80

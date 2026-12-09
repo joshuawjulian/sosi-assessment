@@ -1,0 +1,12 @@
+entity_id,display_name,entity_type,active
+ e100 ,Atlas,OBJECT,true
+e101,Beacon,OBJECT,TRUE
+E102,Cedar,OBJECT,true
+E103,Delta,SENSOR,true
+E104,Ember,OBJECT,false
+E105,Falcon,OBJECT,true
+E106,Grove,OBJECT,true
+E107,Harbor,OBJECT,true
+E108,Ion,OBJECT,false
+E109,Juniper,OBJECT,true
+E110,Kestrel,OBJECT,true

@@ -1,7 +1,7 @@
 # Dev environment for the SOSi pair-correlation assessment.
 # Docker Hub + Debian + PyPI only, so it also builds on a locked-down work network: no mcr.microsoft.com,
 # no ghcr.io, no devcontainer Features.
-FROM python:3.11-slim-trixie
+FROM python:3.14-slim-trixie
 
 # Work network: a TLS-inspecting proxy breaks pip unless its root CA is trusted. See certs/README.md.
 COPY certs/ /usr/local/share/ca-certificates/extra/
@@ -24,7 +24,7 @@ RUN apt-get update \
 # uv is the project tool (`uv sync`, `uv run`), installed from PyPI so it works on the work network.
 RUN pip install --no-cache-dir uv==0.13.8
 ENV UV_PYTHON_DOWNLOADS=never \
-    UV_PYTHON=/usr/local/bin/python3.11 \
+    UV_PYTHON=/usr/local/bin/python3.14 \
     UV_LINK_MODE=copy
 
 # Non-root user matching the host's uid 1000, so files in the bind-mounted repo stay yours.

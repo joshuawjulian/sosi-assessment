@@ -5,8 +5,6 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, FilePath, ValidationError
 
-# from pair_correlation.pipeline import InputError, run
-
 log = logging.getLogger(__name__)
 
 

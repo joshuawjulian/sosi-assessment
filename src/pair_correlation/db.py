@@ -17,6 +17,7 @@ def connect(path: Path | str) -> sqlite3.Connection:
     for pragma in _PRAGMAS:
         conn.execute(pragma)
     conn.row_factory = sqlite3.Row
+    conn.autocommit = False
     return conn
 
 

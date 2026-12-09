@@ -17,3 +17,5 @@ Analysts see the strongest entity pairs, understand why each pair was produced, 
 #### Requirements to be a Pair
 
 **Running Assumptions**
+
+6.1.6 - Duplicates are identified by observation_id alone. I am not checking the rest of the row to compare. The first valid one in file order is kept. Later are counted then dropped.
