@@ -1,4 +1,9 @@
+from pathlib import Path
+
 import polars as pl
+
+from pair_correlation.inputs import process_entity_file, process_observation_file
+from pair_correlation.outputs import rejected_records
 
 
 def remove_unknown_entities(
@@ -143,3 +148,25 @@ def evidence_table(count_df: pl.LazyFrame, time_df: pl.LazyFrame) -> pl.LazyFram
             pl.max("evidence_time").alias("last_seen"),
         )
     )
+
+
+def run_pipeline(observation_file: str | Path, entities_file: str | Path) -> pl.LazyFrame:
+    obs_df, obs_reject = process_observation_file(observation_file)
+    entities_df, entities_reject = process_entity_file(entities_file)
+
+    obs_df, unknown_obs = remove_unknown_entities(entities_df, obs_df)
+    obs_df, inactive_obs = remove_inactive_entities(entities_df, obs_df)
+
+    print(rejected_records(unknown_obs, obs_reject).collect())
+
+    pairs_df = make_pairs(obs_df)
+    scored_pairs_df = score_pairs(pairs_df)
+    filtered_pairs_df = remove_lower_scores(scored_pairs_df)
+    counted_pairs_df = evidence_count(filtered_pairs_df)
+    timed_pairs_df = evidence_time(filtered_pairs_df)
+    first_last_df = first_last_evidence_time(timed_pairs_df)
+    return evidence_table(counted_pairs_df, timed_pairs_df)
+
+
+if __name__ == "__main__":
+    run_pipeline("data/observations.csv", "data/entities.csv")

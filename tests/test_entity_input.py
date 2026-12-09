@@ -1,7 +1,7 @@
 from pathlib import Path
 from textwrap import dedent
 
-from pair_correlation.input import process_entity_file
+from pair_correlation.inputs import process_entity_file
 
 ENTITY_HEADER = "entity_id,display_name,entity_type,active"
 

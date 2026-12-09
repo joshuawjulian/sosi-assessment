@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pair_correlation.input import process_observation_file
+from pair_correlation.inputs import process_observation_file
 
 OBSERVATION_HEADER = (
     "observation_id,batch_id,entity_id,event_time,site,signal_type,source_system,confidence"

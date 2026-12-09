@@ -4,7 +4,7 @@ from textwrap import dedent
 
 import polars as pl
 
-from pair_correlation.input import process_entity_file, process_observation_file
+from pair_correlation.inputs import process_entity_file, process_observation_file
 from pair_correlation.pipeline import (
     deduplicate_observations,
     evidence_count,
