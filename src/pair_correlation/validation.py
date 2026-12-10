@@ -1,7 +1,7 @@
 import polars as pl
 
 
-def process_entity(entity_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
+def validate_entity(entity_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
     df = entity_df.with_columns(
         category=pl.when(pl.col("active").is_null())
         .then(pl.lit("malformed_active"))
@@ -45,7 +45,7 @@ def process_entity(entity_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]
     return accept, reject
 
 
-def process_observation(observation_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
+def validate_observation(observation_df: pl.LazyFrame) -> tuple[pl.LazyFrame, pl.LazyFrame]:
     all_cols: list[str] = [
         "observation_id",
         "batch_id",

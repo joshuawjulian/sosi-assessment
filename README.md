@@ -45,6 +45,38 @@ uv sync
 uv run pair-correlation
 ```
 
+## Optional Flags
+
+```
+--entities <FilePath>
+--observations <FilePath>
+--output-dir <Path>
+```
+
+## Quality command
+
+Run this to keep quality high. It will format files in place.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+uv run ruff check .
+uv run ruff format .
+uv run mypy src tests
+uv run pytest
+```
+
+Output should mirror
+
+```
+./check.sh 
+All checks passed!
+15 files left unchanged
+Success: no issues found in 13 source files
+.......................                                                                                                                                                                                                                                                            [100%]
+23 passed in 0.92s
+```
+
 ## Test
 
 ```bash
@@ -171,6 +203,9 @@ Pipeline execution summary containing:
 ## Assumptions
 
 - rejected_records covers observations only as per the identifier column.
+- all timestamps must be carry UTC offset
+- uknown entities is checked before inactive
+- top_reason comes from top ranked evidence row
 
 
 ## Known Limitations
@@ -218,9 +253,23 @@ As above, partition by batch and site. Outside of aggregation across batches, th
 
 ## API Separation
 
-The ETL pipeline writes a new immutable, versioned snapshot. The API then atomically swaps to the new table, and any old cache is invalidated. Then a background process cleans up the old disk and memory.
+The ETL pipeline writes a new read-only versioned snapshot. The API then atomically swaps to the new table, and any old cache is invalidated. A background process would then clean up the old disk and memory.
 
+## Production Hardening
 
+This would essentially address limitations first. A key for ingested rows, check point saving, streaming sinks, windows over data, columnar file format and more heavy use of logging for tracking problems.
+
+## AI/LLM Usage and Coaching
+
+I want to be clear about the usage of Claude Opus. It was used in various functions. I wrote all implementation and test code. Claude acted as a reference for documentation syntax and API, in much the same way Google use to be the standard for that. It was never used as "Here the problem, write the code for me". Claude was also used in various admin roles such as pulling all the function names in my test cases so they could be laid out against the required automated tests (see annex)
+
+## Time spent
+
+~4 hours to get initial understanding and pipeline working  
+~2 writing tests  
+~3 refactoring code and readme
+
+~9 hours total between 8 - 10 december
 
 ## Annex
 

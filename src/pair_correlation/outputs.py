@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import polars as pl
 
 from pair_correlation.aggregation import (
@@ -90,7 +88,3 @@ def build_pairs_table(top_scored_pairs_df: pl.LazyFrame, entities_df: pl.LazyFra
     )
 
     return pairs_table
-
-
-def write_output(pairs_table: pl.DataFrame, output_file: str | Path) -> None:
-    pairs_table.write_csv(output_file)
