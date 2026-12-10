@@ -271,6 +271,10 @@ I want to be clear about the usage of Claude Opus. It was used in various functi
 
 ~9 hours total between 8 - 10 december
 
+## .devcontainer files
+
+The .devcontainer files where copied over from another project.
+
 ## Annex
 
 ### Required automated tests
