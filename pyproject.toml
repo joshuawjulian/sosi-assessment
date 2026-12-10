@@ -42,11 +42,6 @@ strict = true
 mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
-[tool.sqlfluff.core]
-# Lints .sql files only (keep queries in src/**/sql/*.sql if you use SQLite); SQL inside Python strings isn't checked.
-dialect = "sqlite"
-max_line_length = 100
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

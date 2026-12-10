@@ -64,4 +64,4 @@ def test_entity_reject_active(tmp_path: Path) -> None:
 
     _, reject = load_entity_file(csv_path)
     row = reject.collect().row(0, named=True)
-    assert row["category"] == "misformed_active"
+    assert row["category"] == "malformed_active"

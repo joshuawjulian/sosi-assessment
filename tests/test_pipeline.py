@@ -6,19 +6,16 @@ from textwrap import dedent
 import polars as pl
 import pytest
 
+from pair_correlation.aggregation import evidence_count, evidence_time, first_last_evidence_time
+from pair_correlation.correlation import make_pairs
 from pair_correlation.loaders import load_entity_file, load_observation_file
-from pair_correlation.pipeline import (
+from pair_correlation.pipeline import run_pipeline
+from pair_correlation.scoring import remove_lower_scores, score_pairs
+from pair_correlation.validation import (
     deduplicate_observations,
-    evidence_count,
-    evidence_time,
-    first_last_evidence_time,
-    make_pairs,
     remove_inactive_entities,
-    remove_lower_scores,
     remove_unknown_entities,
     remove_unknown_inactive_entities,
-    run_pipeline,
-    score_pairs,
 )
 
 ENTITY_HEADER = "entity_id,display_name,entity_type,active"

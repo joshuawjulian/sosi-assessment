@@ -2,9 +2,11 @@ from pathlib import Path
 
 import polars as pl
 
-from pair_correlation.validation import (
+from pair_correlation.normalize import (
     normalize_entity,
     normalize_observation,
+)
+from pair_correlation.validation import (
     process_entity,
     process_observation,
 )
