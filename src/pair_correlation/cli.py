@@ -60,7 +60,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         log.error("run failed: %s", exc)
         return 1
 
-    log.info("run complete pairs=%d rejected=%d", summary["pair_count"], summary["rejected_rows"])
+    log.info(f"run complete pairs={summary['pair_count']} rejected={summary['rejected_rows']}")
+    log.info(json.dumps(summary, indent=2))
     return 0
 
 
